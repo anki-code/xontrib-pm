@@ -1,6 +1,9 @@
 """Persistent aliases for package managers."""
 
+from os import pathsep as _pathsep
 from shutil import which as _which
+
+from xonsh.built_ins import XSH as _XSH
 
 _pm = {
     'apt': {    
@@ -73,11 +76,23 @@ _pm = {
 }
 
 
-_found_pm = []
-for p in _pm.keys():
-    if _which(p):
-        _found_pm.append(p)
-        aliases |= {p + '-' + alias : value for alias, value in _pm[p].items()} 
+def _find_managers():
+    # Xonsh's PATH can change independently of os.environ, e.g. in a venv.
+    path = _pathsep.join(_XSH.env['PATH'])
+    for name in _pm:
+        executable = _which(name, path=path)
+        if executable:
+            yield name, executable
 
-aliases['pm'] = f"echo {', '.join(_found_pm)}"
-    
+
+def _show_pm(args, stdin, stdout):
+    managers = list(_find_managers())
+    width = max((len(name) for name, _ in managers), default=0)
+    for name, executable in managers:
+        print(f'{name:<{width}}  {executable}', file=stdout)
+
+
+for _name, _ in _find_managers():
+    aliases |= {_name + '-' + alias: value for alias, value in _pm[_name].items()}
+
+aliases['pm'] = _show_pm
