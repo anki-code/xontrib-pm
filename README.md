@@ -17,12 +17,13 @@ xpip install xontrib-pm
 
 ## Usage
 
-After loading xontrib-pm is searching the known package managers. If the package manager installed (e.g. `pacman`) the xontrib adds the aliases e.g. `pacman-install`, `pacman-search`, etc. The `pm` command returns the list of known installed package managers.
+When loaded, xontrib-pm adds aliases such as `pacman-install` and `pacman-search` for the package managers it finds. Run `pm` to see which executables are on your current Xonsh `$PATH`, especially after switching virtual environments.
 
 ```xsh
 xontrib load pm
 pm
-# pacman, brew
+# brew    /opt/homebrew/bin/brew
+# pacman  /usr/bin/pacman
 
 # Type `pacman-` and press Tab
 pacman-search vim    # sudo pacman -Ss vim
